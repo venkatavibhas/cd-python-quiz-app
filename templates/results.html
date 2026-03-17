@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Results · Python Quiz{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-inner">
+      <div class="results-grid">
+        <div class="score-card">
+          <div class="progress-label">Your overall score</div>
+          <div class="score-number">{{ score.percentage }}%</div>
+          <div class="score-sub">
+            {{ score.correct }} correct out of {{ score.total }} questions
+          </div>
+
+          <div class="score-badge-row">
+            <div class="score-pill">
+              {% if score.percentage >= 80 %}
+                Great job – you have a solid grasp of Python fundamentals.
+              {% elif score.percentage >= 50 %}
+                Nice progress – review the feedback to strengthen weak spots.
+              {% else %}
+                This is a starting point – use the explanations to build confidence.
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="field-label" style="margin-top: 14px;">What to do next</div>
+          <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: var(--muted);">
+            <li>Scan AI feedback for each question and compare it with your reasoning.</li>
+            <li>Re-implement 1–2 questions you found most challenging in your own editor.</li>
+            <li>Retake the quiz after a short break to reinforce your understanding.</li>
+          </ul>
+
+          <div class="actions-row" style="margin-top: 16px; justify-content: flex-start;">
+            <a href="{{ url_for('home') }}" class="btn btn-primary" style="text-decoration: none;">
+              Retake quiz
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="progress-label" style="margin-bottom: 6px;">Per-question feedback</div>
+          <div class="qa-list">
+            {% for item in score.details %}
+              {% set q = item.question %}
+              <article class="qa-item">
+                <header class="qa-header">
+                  <h2 class="qa-title">Question {{ loop.index }}</h2>
+                  {% set ua = item.user_answer %}
+                  {% if ua is none %}
+                    <span class="qa-status incorrect">Skipped</span>
+                  {% elif item.is_correct %}
+                    <span class="qa-status correct">Marked correct</span>
+                  {% else %}
+                    <span class="qa-status incorrect">Marked incorrect</span>
+                  {% endif %}
+                </header>
+
+                <div class="qa-block-label">Prompt</div>
+                <div class="qa-block">{{ q.prompt }}</div>
+
+                <div class="qa-block-label">Your answer</div>
+                <div class="qa-block">
+                  {% if item.user_answer %}
+                    {{ item.user_answer }}
+                  {% else %}
+                    <span style="color: var(--muted);">You chose to skip this question.</span>
+                  {% endif %}
+                </div>
+
+                <div class="qa-block-label">Ideal answer</div>
+                <div class="qa-block">{{ q.correct_answer }}</div>
+
+                <div class="qa-block-label">AI feedback (qwen3-vl:235b-cloud)</div>
+                <div class="qa-block feedback">
+                  {% if item.feedback %}
+                    {{ item.feedback }}
+                  {% else %}
+                    Feedback was not available. Compare your answer with the ideal one above.
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+

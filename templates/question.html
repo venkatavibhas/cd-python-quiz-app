@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Question {{ progress.current }} · Python Quiz{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-inner">
+      <div class="progress-row">
+        <div>
+          <div class="progress-label">Question {{ progress.current }} of {{ progress.total }}</div>
+          <div class="progress-bar">
+            {% set pct = (progress.current / progress.total * 100) %}
+            <div class="progress-bar-fill" style="width: {{ "%.0f"|format(pct) }}%;"></div>
+          </div>
+        </div>
+        <div class="pill-meta">
+          <span class="pill-dot"></span>
+          <span>Beginner · Python basics</span>
+        </div>
+      </div>
+
+      <h1 class="question-title">Question {{ progress.current }}</h1>
+      <p class="question-body">{{ question.prompt }}</p>
+
+      {% if question.hint %}
+        <div class="hint">
+          <strong>Hint:</strong> {{ question.hint }}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        <label class="field-label" for="answer">Your answer (you can also skip)</label>
+        <textarea id="answer" name="answer" placeholder="Type your answer or leave empty and click Skip…"></textarea>
+
+        <div class="actions-row">
+          <button class="btn btn-outline" type="submit" name="action" value="skip">
+            Skip question
+          </button>
+          <button class="btn btn-primary" type="submit" name="action" value="submit">
+            Submit answer
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+
